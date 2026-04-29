@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card text-center">
+            <div class="card-body p-5">
+                <h1 class="display-4 text-primary mb-4">校园跑腿服务系统</h1>
+                <p class="lead text-secondary mb-5">让校园生活更便捷，发布任务，轻松接单，全程跟踪，安全可靠</p>
+                
+                <div class="row justify-content-center">
+                    <div class="col-md-3 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="bi bi-plus-circle display-4 text-primary mb-3"></i>
+                                <h5 class="card-title">发布任务</h5>
+                                <p class="card-text text-secondary">简单几步发布跑腿任务，设置奖励金额和截止时间</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="bi bi-hand-thumbs-up display-4 text-success mb-3"></i>
+                                <h5 class="card-title">接单抢单</h5>
+                                <p class="card-text text-secondary">浏览任务大厅，选择合适的任务进行接单</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="bi bi-geo-alt display-4 text-info mb-3"></i>
+                                <h5 class="card-title">进度跟踪</h5>
+                                <p class="card-text text-secondary">实时查看任务进度，掌握任务执行状态</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <i class="bi bi-star display-4 text-warning mb-3"></i>
+                                <h5 class="card-title">服务评价</h5>
+                                <p class="card-text text-secondary">任务完成后进行评价，促进服务质量提升</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if not current_user.is_authenticated %}
+                <div class="mt-5">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-person-plus"></i> 立即注册
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> 登录系统
+                    </a>
+                </div>
+                {% else %}
+                <div class="mt-5">
+                    <a href="{{ url_for('errands') }}" class="btn btn-primary btn-lg me-3">
+                        <i class="bi bi-list-task"></i> 浏览任务
+                    </a>
+                    <a href="{{ url_for('create_errand') }}" class="btn btn-outline-primary btn-lg">
+                        <i class="bi bi-plus-circle"></i> 发布任务
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-card-list"></i> 热门任务类型
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-bag text-primary fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-0">代购服务</h6>
+                                <small class="text-secondary">代购商品、外卖等</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-box text-success fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-0">代取服务</h6>
+                                <small class="text-secondary">代取快递、包裹等</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-truck text-info fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-0">代送服务</h6>
+                                <small class="text-secondary">代送物品、文件等</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-question-circle text-warning fs-4 me-3"></i>
+                            <div>
+                                <h6 class="mb-0">其他服务</h6>
+                                <small class="text-secondary">其他跑腿需求</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-shield-check"></i> 服务保障
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-lock text-primary fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">安全可靠</h6>
+                                <p class="text-secondary mb-0 small">实名认证，交易安全有保障</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-credit-card text-success fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">便捷支付</h6>
+                                <p class="text-secondary mb-0 small">支持多种支付方式，安全快捷</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-chat-dots text-info fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">及时沟通</h6>
+                                <p class="text-secondary mb-0 small">任务双方可随时沟通交流</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-star text-warning fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">评价体系</h6>
+                                <p class="text-secondary mb-0 small">完善的评价体系，保障服务质量</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

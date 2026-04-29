@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-text"></i> 订单详情
+                </h5>
+            </div>
+            <div class="card-body">
+                <h3 class="mb-4">{{ order.errand.title }}</h3>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-tags text-primary me-2"></i>
+                            <span class="fw-bold">分类：</span>
+                            <span class="ms-2">
+                                {% if order.errand.category == '代购' %}
+                                <span class="badge bg-primary">{{ order.errand.category }}</span>
+                                {% elif order.errand.category == '代取' %}
+                                <span class="badge bg-success">{{ order.errand.category }}</span>
+                                {% elif order.errand.category == '代送' %}
+                                <span class="badge bg-info">{{ order.errand.category }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ order.errand.category }}</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-cash text-success me-2"></i>
+                            <span class="fw-bold">奖励金额：</span>
+                            <span class="ms-2 text-success fw-bold fs-5">¥{{ order.errand.reward }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-clock text-warning me-2"></i>
+                            <span class="fw-bold">截止时间：</span>
+                            <span class="ms-2">{{ order.errand.deadline.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="bi bi-flag text-info me-2"></i>
+                            <span class="fw-bold">订单状态：</span>
+                            <span class="ms-2 status-badge status-{{ order.status }}">
+                                {% if order.status == 'accepted' %}已接单
+                                {% elif order.status == 'in_progress' %}进行中
+                                {% elif order.status == 'completed' %}待确认
+                                {% elif order.status == 'confirmed' %}已确认
+                                {% elif order.status == 'paid' %}已支付
+                                {% elif order.status == 'cancelled' %}已取消
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">
+                        <i class="bi bi-file-text"></i> 任务描述
+                    </h6>
+                    <p class="text-secondary">{{ order.errand.description }}</p>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-2">
+                            <i class="bi bi-person-circle"></i> 发布者
+                        </h6>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="bi bi-person-circle text-secondary fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0 fw-bold">{{ order.publisher.username }}</p>
+                                {% if order.publisher.average_rating > 0 %}
+                                <p class="mb-0 small text-secondary">
+                                    评分：<span class="rating-stars">
+                                        {% for i in range(5) %}
+                                            {% if i < order.publisher.average_rating|int %}
+                                            <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                            <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    ({{ order.publisher.average_rating|round(1) }})
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-2">
+                            <i class="bi bi-person-check"></i> 接单者
+                        </h6>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="bi bi-person-circle text-secondary fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0 fw-bold">{{ order.runner.username }}</p>
+                                {% if order.runner.average_rating > 0 %}
+                                <p class="mb-0 small text-secondary">
+                                    评分：<span class="rating-stars">
+                                        {% for i in range(5) %}
+                                            {% if i < order.runner.average_rating|int %}
+                                            <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                            <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    ({{ order.runner.average_rating|round(1) }})
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap">
+                    <a href="{{ url_for('my_orders') }}" class="btn btn-secondary me-2 mb-2">
+                        <i class="bi bi-arrow-left"></i> 返回我的订单
+                    </a>
+                    
+                    {% if order.runner_id == current_user.id and order.status in ['accepted', 'in_progress'] %}
+                    <button type="button" class="btn btn-primary me-2 mb-2" data-bs-toggle="modal" data-bs-target="#updateProgressModal">
+                        <i class="bi bi-pencil"></i> 更新进度
+                    </button>
+                    {% endif %}
+                    
+                    {% if order.publisher_id == current_user.id and order.status == 'completed' %}
+                    <form method="POST" action="{{ url_for('confirm_order', order_id=order.id) }}" class="me-2 mb-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> 确认完成
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if order.publisher_id == current_user.id and order.status == 'confirmed' %}
+                    <a href="{{ url_for('payment', order_id=order.id) }}" class="btn btn-primary me-2 mb-2">
+                        <i class="bi bi-credit-card"></i> 去支付
+                    </a>
+                    {% endif %}
+                    
+                    {% if order.status in ['confirmed', 'paid'] %}
+                    {% if not existing_review %}
+                    <a href="{{ url_for('review_order', order_id=order.id) }}" class="btn btn-warning me-2 mb-2">
+                        <i class="bi bi-star"></i> 发表评价
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                    
+                    <a href="{{ url_for('complaint_order', order_id=order.id) }}" class="btn btn-danger mb-2">
+                        <i class="bi bi-exclamation-triangle"></i> 投诉
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> 订单信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <p class="text-secondary small mb-1">订单ID</p>
+                    <p class="mb-0 text-primary fw-bold">#{{ order.id }}</p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-secondary small mb-1">创建时间</p>
+                    <p class="mb-0">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% if order.completed_at %}
+                <div class="mb-3">
+                    <p class="text-secondary small mb-1">完成时间</p>
+                    <p class="mb-0">{{ order.completed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <p class="text-secondary small mb-1">任务ID</p>
+                    <p class="mb-0 text-primary">#{{ order.errand.id }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-geo-alt"></i> 地点信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <p class="text-secondary small mb-1">取货地点</p>
+                    <p class="mb-0">{{ order.errand.pickup_location }}</p>
+                </div>
+                <div class="mb-3">
+                    <p class="text-secondary small mb-1">送货地点</p>
+                    <p class="mb-0">{{ order.errand.delivery_location }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history"></i> 进度跟踪
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if progresses %}
+                <div class="progress-timeline">
+                    {% for progress in progresses %}
+                    <div class="progress-item {% if loop.last %}completed{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    {% if progress.status == 'accepted' %}任务已接单
+                                    {% elif progress.status == 'picked_up' %}已取货
+                                    {% elif progress.status == 'on_way' %}配送中
+                                    {% elif progress.status == 'delivered' %}已送达
+                                    {% elif progress.status == 'completed' %}任务完成
+                                    {% else %}{{ progress.status }}
+                                    {% endif %}
+                                </h6>
+                                {% if progress.description %}
+                                <p class="text-secondary mb-0 small">{{ progress.description }}</p>
+                                {% endif %}
+                            </div>
+                            <small class="text-secondary">{{ progress.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-clock-history display-4 text-secondary mb-3"></i>
+                    <h5 class="text-secondary">暂无进度记录</h5>
+                    <p class="text-secondary mb-0">该订单还没有进度更新</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 更新进度模态框 -->
+{% if order.runner_id == current_user.id and order.status in ['accepted', 'in_progress'] %}
+<div class="modal fade" id="updateProgressModal" tabindex="-1" aria-labelledby="updateProgressModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('update_progress', order_id=order.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="updateProgressModalLabel">
+                        <i class="bi bi-pencil"></i> 更新进度
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">进度状态</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="picked_up">已取货</option>
+                            <option value="on_way">配送中</option>
+                            <option value="delivered">已送达</option>
+                            <option value="completed">任务完成</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">进度描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="请输入进度描述"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 保存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

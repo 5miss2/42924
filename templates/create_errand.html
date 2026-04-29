@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-plus-circle"></i> 发布跑腿任务
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="title" class="form-label">
+                                <i class="bi bi-card-heading"></i> 任务标题
+                            </label>
+                            <input type="text" class="form-control" id="title" name="title" placeholder="请输入任务标题" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="category" class="form-label">
+                                <i class="bi bi-tags"></i> 任务分类
+                            </label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="代购">代购</option>
+                                <option value="代取">代取</option>
+                                <option value="代送">代送</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-file-text"></i> 任务描述
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="4" placeholder="请详细描述任务内容" required></textarea>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="reward" class="form-label">
+                                <i class="bi bi-cash"></i> 奖励金额 (元)
+                            </label>
+                            <input type="number" class="form-control" id="reward" name="reward" step="0.01" min="0" placeholder="请输入奖励金额" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="deadline" class="form-label">
+                                <i class="bi bi-clock"></i> 截止时间
+                            </label>
+                            <input type="datetime-local" class="form-control" id="deadline" name="deadline" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="pickup_location" class="form-label">
+                                <i class="bi bi-geo-alt"></i> 取货地点
+                            </label>
+                            <input type="text" class="form-control" id="pickup_location" name="pickup_location" placeholder="请输入取货地点" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="delivery_location" class="form-label">
+                                <i class="bi bi-geo-fill"></i> 送货地点
+                            </label>
+                            <input type="text" class="form-control" id="delivery_location" name="delivery_location" placeholder="请输入送货地点" required>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> 发布任务
+                        </button>
+                        <a href="{{ url_for('errands') }}" class="btn btn-secondary ms-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // 设置默认截止时间为明天
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        now.setDate(now.getDate() + 1);
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const defaultDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+        document.getElementById('deadline').value = defaultDateTime;
+    });
+</script>
+{% endblock %}
