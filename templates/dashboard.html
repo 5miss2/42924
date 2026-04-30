@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card text-center">
+            <div class="card-body p-5">
+                <h1 class="display-4 text-primary mb-4">欢迎回来，{{ current_user.username }}！</h1>
+                <p class="lead text-secondary mb-5">您的校园跑腿服务系统控制台</p>
+                
+                <div class="row justify-content-center">
+                    <div class="col-md-3 mb-4">
+                        <a href="{{ url_for('create_errand') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body">
+                                <i class="bi bi-plus-circle display-4 text-primary mb-3"></i>
+                                <h5 class="card-title">发布任务</h5>
+                                <p class="card-text text-secondary">发布新的跑腿任务</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <a href="{{ url_for('errands') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body">
+                                <i class="bi bi-list-task display-4 text-success mb-3"></i>
+                                <h5 class="card-title">浏览任务</h5>
+                                <p class="card-text text-secondary">查看可接的跑腿任务</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <a href="{{ url_for('my_orders') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body">
+                                <i class="bi bi-briefcase display-4 text-info mb-3"></i>
+                                <h5 class="card-title">我的订单</h5>
+                                <p class="card-text text-secondary">查看和管理我的订单</p>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <a href="{{ url_for('profile') }}" class="card h-100 text-decoration-none">
+                            <div class="card-body">
+                                <i class="bi bi-person-circle display-4 text-warning mb-3"></i>
+                                <h5 class="card-title">个人中心</h5>
+                                <p class="card-text text-secondary">查看和编辑个人信息</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 账户信息
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-secondary small mb-1">用户名</p>
+                        <p class="mb-0 fw-bold">{{ current_user.username }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-secondary small mb-1">用户类型</p>
+                        <p class="mb-0">
+                            {% if current_user.user_type == 'user' %}普通用户
+                            {% elif current_user.user_type == 'runner' %}跑腿员
+                            {% elif current_user.user_type == 'admin' %}管理员
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="text-secondary small mb-1">邮箱</p>
+                        <p class="mb-0">{{ current_user.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-secondary small mb-1">账户余额</p>
+                        <p class="mb-0 text-success fw-bold">¥{{ current_user.balance }}</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <p class="text-secondary small mb-1">评分</p>
+                        <div class="d-flex align-items-center">
+                            <span class="rating-stars me-2">
+                                {% for i in range(5) %}
+                                    {% if i < current_user.average_rating|int %}
+                                    <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                    <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span>{{ current_user.average_rating|round(1) }} / 5.0 ({{ current_user.review_count }} 条评价)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightbulb"></i> 系统提示
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-check-circle text-primary fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">发布任务</h6>
+                                <p class="text-secondary mb-0 small">发布跑腿任务，设置奖励金额，等待接单</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-check-circle text-success fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">接单抢单</h6>
+                                <p class="text-secondary mb-0 small">浏览任务大厅，选择合适的任务接单</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-check-circle text-info fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">进度跟踪</h6>
+                                <p class="text-secondary mb-0 small">实时查看任务进度，掌握执行状态</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-check-circle text-warning fs-4 me-3 mt-1"></i>
+                            <div>
+                                <h6 class="mb-1">服务评价</h6>
+                                <p class="text-secondary mb-0 small">任务完成后进行评价，提升服务质量</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

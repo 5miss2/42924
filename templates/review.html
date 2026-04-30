@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-star text-warning"></i> 服务评价
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">订单信息</h6>
+                    <div class="bg-light rounded p-3">
+                        <p class="mb-1"><strong>订单ID：</strong>#{{ order.id }}</p>
+                        <p class="mb-1"><strong>任务标题：</strong>{{ order.errand.title }}</p>
+                        <p class="mb-0"><strong>订单状态：</strong>
+                            <span class="status-badge status-{{ order.status }}">
+                                {% if order.status == 'confirmed' %}已确认
+                                {% elif order.status == 'paid' %}已支付
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                {% if existing_review %}
+                <div class="alert alert-info">
+                    <h6 class="alert-heading fw-bold mb-2">
+                        <i class="bi bi-info-circle"></i> 您已评价过此订单
+                    </h6>
+                    <div class="mb-2">
+                        <span class="fw-bold">评分：</span>
+                        <span class="rating-stars">
+                            {% for i in range(5) %}
+                                {% if i < existing_review.rating %}
+                                <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </span>
+                        <span class="ms-2">({{ existing_review.rating }}/5)</span>
+                    </div>
+                    {% if existing_review.comment %}
+                    <div>
+                        <span class="fw-bold">评价内容：</span>
+                        <span class="text-secondary">{{ existing_review.comment }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <form method="POST">
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-person-check"></i> 评价对象
+                        </h6>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="bi bi-person-circle text-secondary fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0 fw-bold">
+                                    {% if current_user.id == order.publisher_id %}
+                                    {{ order.runner.username }} (接单者)
+                                    {% else %}
+                                    {{ order.publisher.username }} (发布者)
+                                    {% endif %}
+                                </p>
+                                {% if (current_user.id == order.publisher_id and order.runner.average_rating > 0) or (current_user.id == order.runner_id and order.publisher.average_rating > 0) %}
+                                <p class="mb-0 small text-secondary">
+                                    当前评分：<span class="rating-stars">
+                                        {% for i in range(5) %}
+                                            {% if (current_user.id == order.publisher_id and i < order.runner.average_rating|int) or (current_user.id == order.runner_id and i < order.publisher.average_rating|int) %}
+                                            <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                            <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                    ({{ (order.runner.average_rating if current_user.id == order.publisher_id else order.publisher.average_rating)|round(1) }}/5)
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-star"></i> 服务评分
+                        </h6>
+                        <div class="rating-input">
+                            {% for i in range(5, 0, -1) %}
+                            <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {% if i == 5 %}checked{% endif %} class="d-none">
+                            <label for="star{{ i }}" class="fs-1 text-secondary rating-star" data-value="{{ i }}">
+                                <i class="bi bi-star"></i>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-2">
+                            <span class="text-secondary">当前选择：</span>
+                            <span id="ratingText" class="fw-bold text-warning">5 星</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold mb-2">
+                            <i class="bi bi-chat-dots"></i> 评价内容
+                        </h6>
+                        <textarea class="form-control" id="comment" name="comment" rows="4" placeholder="请分享您的服务体验..."></textarea>
+                    </div>
+
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> 提交评价
+                        </button>
+                        <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-secondary ms-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.rating-star');
+        const ratingText = document.getElementById('ratingText');
+        
+        function updateStars(rating) {
+            stars.forEach(star => {
+                const value = parseInt(star.dataset.value);
+                if (value <= rating) {
+                    star.innerHTML = '<i class="bi bi-star-fill"></i>';
+                    star.classList.remove('text-secondary');
+                    star.classList.add('text-warning');
+                } else {
+                    star.innerHTML = '<i class="bi bi-star"></i>';
+                    star.classList.remove('text-warning');
+                    star.classList.add('text-secondary');
+                }
+            });
+        }
+        
+        // 初始显示5星
+        updateStars(5);
+        
+        stars.forEach(star => {
+            star.addEventListener('mouseenter', function() {
+                const value = parseInt(this.dataset.value);
+                updateStars(value);
+                ratingText.textContent = value + ' 星';
+            });
+            
+            star.addEventListener('click', function() {
+                const value = parseInt(this.dataset.value);
+                document.getElementById('star' + value).checked = true;
+                ratingText.textContent = value + ' 星';
+            });
+        });
+        
+        // 鼠标离开时恢复选中的评分
+        const ratingContainer = document.querySelector('.rating-input');
+        ratingContainer.addEventListener('mouseleave', function() {
+            const checkedStar = document.querySelector('input[name="rating"]:checked');
+            if (checkedStar) {
+                const value = parseInt(checkedStar.value);
+                updateStars(value);
+                ratingText.textContent = value + ' 星';
+            }
+        });
+    });
+</script>
+<style>
+    .rating-input {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
+    
+    .rating-star {
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .rating-star:hover {
+        transform: scale(1.2);
+    }
+</style>
+{% endblock %}
