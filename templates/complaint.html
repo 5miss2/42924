@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-exclamation-triangle text-danger"></i> 投诉处理
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2">订单信息</h6>
+                    <div class="bg-light rounded p-3">
+                        <p class="mb-1"><strong>订单ID：</strong>#{{ order.id }}</p>
+                        <p class="mb-1"><strong>任务标题：</strong>{{ order.errand.title }}</p>
+                        <p class="mb-0"><strong>订单状态：</strong>
+                            <span class="status-badge status-{{ order.status }}">
+                                {% if order.status == 'accepted' %}已接单
+                                {% elif order.status == 'in_progress' %}进行中
+                                {% elif order.status == 'completed' %}待确认
+                                {% elif order.status == 'confirmed' %}已确认
+                                {% elif order.status == 'paid' %}已支付
+                                {% elif order.status == 'cancelled' %}已取消
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                {% if existing_complaint %}
+                <div class="alert alert-info">
+                    <h6 class="alert-heading fw-bold mb-2">
+                        <i class="bi bi-info-circle"></i> 您已提交过投诉
+                    </h6>
+                    <div class="mb-2">
+                        <span class="fw-bold">投诉类型：</span>
+                        <span class="text-secondary">{{ existing_complaint.complaint_type }}</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="fw-bold">投诉标题：</span>
+                        <span class="text-secondary">{{ existing_complaint.title }}</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="fw-bold">投诉内容：</span>
+                        <span class="text-secondary">{{ existing_complaint.description }}</span>
+                    </div>
+                    <div class="mb-2">
+                        <span class="fw-bold">处理状态：</span>
+                        <span class="status-badge 
+                            {% if existing_complaint.status == 'pending' %}status-accepted
+                            {% elif existing_complaint.status == 'processing' %}status-open
+                            {% elif existing_complaint.status == 'resolved' %}status-completed
+                            {% elif existing_complaint.status == 'rejected' %}status-paid
+                            {% endif %}">
+                            {% if existing_complaint.status == 'pending' %}待处理
+                            {% elif existing_complaint.status == 'processing' %}处理中
+                            {% elif existing_complaint.status == 'resolved' %}已解决
+                            {% elif existing_complaint.status == 'rejected' %}已驳回
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if existing_complaint.admin_response %}
+                    <div class="mb-2">
+                        <span class="fw-bold">管理员回复：</span>
+                        <span class="text-secondary">{{ existing_complaint.admin_response }}</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <span class="fw-bold">提交时间：</span>
+                        <span class="text-secondary">{{ existing_complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="complaint_type" class="form-label">
+                            <i class="bi bi-tags"></i> 投诉类型
+                        </label>
+                        <select class="form-select" id="complaint_type" name="complaint_type" required>
+                            <option value="服务态度">服务态度</option>
+                            <option value="超时">超时</option>
+                            <option value="物品损坏">物品损坏</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="title" class="form-label">
+                            <i class="bi bi-card-heading"></i> 投诉标题
+                        </label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="请简要描述投诉内容" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label">
+                            <i class="bi bi-file-text"></i> 投诉详情
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="5" placeholder="请详细描述您遇到的问题，以便我们更好地处理..." required></textarea>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert">
+                        <h6 class="alert-heading fw-bold mb-1">
+                            <i class="bi bi-exclamation-circle"></i> 温馨提示
+                        </h6>
+                        <p class="mb-0 small">请如实填写投诉内容，我们会在1-3个工作日内处理您的投诉。如有紧急情况，请联系客服。</p>
+                    </div>
+
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-send"></i> 提交投诉
+                        </button>
+                        <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-secondary ms-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

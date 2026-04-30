@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-pencil"></i> 编辑个人资料
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="real_name" class="form-label">
+                                <i class="bi bi-person"></i> 真实姓名
+                            </label>
+                            <input type="text" class="form-control" id="real_name" name="real_name" 
+                                   value="{{ user.real_name or '' }}" placeholder="请输入真实姓名">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">
+                                <i class="bi bi-telephone"></i> 联系电话
+                            </label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ user.phone or '' }}" placeholder="请输入联系电话">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="address" class="form-label">
+                            <i class="bi bi-geo-alt"></i> 地址
+                        </label>
+                        <textarea class="form-control" id="address" name="address" rows="3" 
+                                  placeholder="请输入详细地址">{{ user.address or '' }}</textarea>
+                    </div>
+
+                    <div class="alert alert-info" role="alert">
+                        <h6 class="alert-heading fw-bold mb-1">
+                            <i class="bi bi-info-circle"></i> 注意
+                        </h6>
+                        <p class="mb-0 small">用户名和邮箱无法修改，如需修改请联系管理员。</p>
+                    </div>
+
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> 保存修改
+                        </button>
+                        <a href="{{ url_for('profile') }}" class="btn btn-secondary ms-2">
+                            <i class="bi bi-x-circle"></i> 取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

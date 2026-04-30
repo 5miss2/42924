@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-send"></i> 我发布的订单
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if published_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>任务标题</th>
+                                <th>接单者</th>
+                                <th>奖励金额</th>
+                                <th>订单状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in published_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.errand.title }}</td>
+                                <td>{{ order.runner.username }}</td>
+                                <td><span class="text-success fw-bold">¥{{ order.errand.reward }}</span></td>
+                                <td>
+                                    <span class="status-badge status-{{ order.status }}">
+                                        {% if order.status == 'accepted' %}已接单
+                                        {% elif order.status == 'in_progress' %}进行中
+                                        {% elif order.status == 'completed' %}待确认
+                                        {% elif order.status == 'confirmed' %}已确认
+                                        {% elif order.status == 'paid' %}已支付
+                                        {% elif order.status == 'cancelled' %}已取消
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-eye"></i> 查看详情
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-4 text-secondary mb-3"></i>
+                    <h5 class="text-secondary">暂无发布的订单</h5>
+                    <p class="text-secondary mb-0">您还没有发布过跑腿任务</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-hand-thumbs-up"></i> 我接的订单
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if accepted_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>任务标题</th>
+                                <th>发布者</th>
+                                <th>奖励金额</th>
+                                <th>订单状态</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in accepted_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.errand.title }}</td>
+                                <td>{{ order.publisher.username }}</td>
+                                <td><span class="text-success fw-bold">¥{{ order.errand.reward }}</span></td>
+                                <td>
+                                    <span class="status-badge status-{{ order.status }}">
+                                        {% if order.status == 'accepted' %}已接单
+                                        {% elif order.status == 'in_progress' %}进行中
+                                        {% elif order.status == 'completed' %}待确认
+                                        {% elif order.status == 'confirmed' %}已确认
+                                        {% elif order.status == 'paid' %}已支付
+                                        {% elif order.status == 'cancelled' %}已取消
+                                        {% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-eye"></i> 查看详情
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-4 text-secondary mb-3"></i>
+                    <h5 class="text-secondary">暂无接的订单</h5>
+                    <p class="text-secondary mb-0">您还没有接过跑腿任务</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
